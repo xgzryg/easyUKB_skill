@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>easyUKB Analysis Skill — 功能说明</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65; color: #1f2937; background: #f9fafb; margin: 0; padding: 0; }
+  .nav { position: sticky; top: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e5e7eb; padding: 12px 24px; z-index: 100; display: flex; gap: 16px;
+    overflow-x: auto; white-space: nowrap; }
+  .nav a { color: #4b5563; text-decoration: none; padding: 4px 10px; border-radius: 6px; font-size: 14px; }
+  .nav a:hover { background: #eff6ff; color: #1d4ed8; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 32px 24px 80px; }
+  header.hero { background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+    color: white; padding: 56px 40px; border-radius: 16px; margin-bottom: 36px;
+    box-shadow: 0 20px 50px -20px rgba(30,58,138,0.5); }
+  header.hero h1 { font-size: 38px; margin: 0 0 12px; font-weight: 700; }
+  header.hero .subtitle { font-size: 18px; opacity: 0.92; margin-bottom: 20px; }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+  .stat { background: rgba(255,255,255,0.12); padding: 16px 20px; border-radius: 10px; }
+  .stat .num { font-size: 30px; font-weight: 700; }
+  .stat .lab { font-size: 13px; opacity: 0.88; margin-top: 4px; }
+  h2 { font-size: 26px; margin: 48px 0 18px; padding-bottom: 8px; border-bottom: 2px solid #e5e7eb; color: #111827; }
+  h3 { font-size: 19px; margin: 28px 0 10px; color: #1f2937; }
+  h4 { font-size: 16px; margin: 18px 0 8px; color: #374151; }
+  .card { background: white; padding: 22px 26px; border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 18px; border: 1px solid #e5e7eb; }
+  .card.info { background: #eff6ff; border-color: #93c5fd; }
+  .card.info h3 { color: #1d4ed8; }
+  .card.ok { background: #f0fdf4; border-color: #86efac; }
+  code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 0.9em;
+    color: #be185d; font-family: "Cascadia Code", Consolas, Monaco, monospace; }
+  pre { background: #1e293b; color: #e2e8f0; padding: 16px 20px; border-radius: 8px; overflow-x: auto;
+    font-family: "Cascadia Code", Consolas, Monaco, monospace; font-size: 13px; line-height: 1.55; }
+  pre code { background: transparent; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th { background: #f3f4f6; padding: 10px 12px; text-align: left; border-bottom: 2px solid #d1d5db; font-weight: 600; }
+  td { padding: 9px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  tr:hover { background: #fafafa; }
+  .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin: 18px 0; }
+  .module-card { padding: 16px 18px; border-radius: 10px; color: white; cursor: pointer;
+    transition: transform 0.15s; box-shadow: 0 2px 8px rgba(0,0,0,0.12); text-decoration: none; display: block; }
+  .module-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.18); }
+  .module-card .icon { font-size: 28px; }
+  .module-card .name { font-size: 16px; font-weight: 600; margin: 6px 0 4px; }
+  .module-card .count { font-size: 13px; opacity: 0.85; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px;
+    font-weight: 600; margin-left: 6px; }
+  .badge-export { background: #dcfce7; color: #166534; }
+  .badge-internal { background: #fef3c7; color: #92400e; }
+  .mermaid { background: white; padding: 18px; border-radius: 10px; margin: 16px 0; border: 1px solid #e5e7eb; }
+  details { background: white; border: 1px solid #e5e7eb; border-radius: 8px; margin: 10px 0; padding: 12px 18px; }
+  details > summary { cursor: pointer; font-weight: 600; color: #1f2937; }
+  details[open] > summary { margin-bottom: 12px; }
+  .step { background: white; border-left: 4px solid #2563eb; padding: 14px 18px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+  .step-num { display: inline-block; background: #2563eb; color: white; width: 26px; height: 26px;
+    border-radius: 50%; text-align: center; line-height: 26px; font-size: 13px; font-weight: 700; margin-right: 10px; }
+  footer { margin-top: 60px; padding: 24px; text-align: center; color: #9ca3af; font-size: 13px; border-top: 1px solid #e5e7eb; }
+</style>
+</head>
+<body>
+<div class="nav">
+  <a href="#overview">概览</a>
+  <a href="#workflow">使用主线</a>
+  <a href="#field-lookup">字段查询</a>
+  <a href="#extraction">数据提取</a>
+  <a href="#outcomes">结局整合</a>
+  <a href="#derived">衍生指标</a>
+  <a href="#modeling">关联建模</a>
+  <a href="#modules">模块总览</a>
+  <a href="#manual">函数手册</a>
+  <a href="#layout">目录结构</a>
+</div>
+<div class="container">
+
+<header class="hero">
+  <h1>easyUKB Analysis Skill</h1>
+  <div class="subtitle">UK Biobank 队列研究 · 字段提取 + 指标-疾病关联分析 · 代码生成助手</div>
+  <p style="opacity:0.9; max-width:780px; line-height:1.7;">
+    把"我想分析某指标与某疾病结局的关联"翻译成可运行、可复现的 R 代码。
+    本 skill 基于 <code style="background:rgba(255,255,255,0.18); color:#fde68a;">easyUKB</code> R 包
+    （220 个源文件、218 个函数、182 个 @export）逐文件阅读建立，
+    内置 UK Biobank 公开字段元数据字典。
+  </p>
+  <div class="stats-row">
+    <div class="stat"><div class="num">220</div><div class="lab">R 源文件</div></div>
+    <div class="stat"><div class="num">218</div><div class="lab">函数定义</div></div>
+    <div class="stat"><div class="num">182</div><div class="lab">@export 函数</div></div>
+    <div class="stat"><div class="num">5.1<span style="font-size:0.6em;">MB</span></div><div class="lab">含字段字典</div></div>
+  </div>
+</header>
+
+<h2 id="overview">📌 Skill 定位</h2>
+<div class="card">
+<p><strong>easyUKB Analysis Skill</strong> 面向 UK Biobank（约 50 万人队列）的研究代码生成。
+它把 <em>研究问题</em> 与 <em>easyUKB R 包的 218 个函数</em> 之间架了一座桥：
+用户用自然语言描述要做的分析，skill 自动产出对应的 R 代码片段。</p>
+
+<table style="margin-top:14px;">
+<tr><th>用户的研究需求</th><th>Skill 自动产出</th></tr>
+<tr><td>"提取某类住院诊断数据"</td>
+    <td>查字典展开字段数组 → 写 <code>batch_merge_data_optimized()</code> 调用 → 字段存在性校验</td></tr>
+<tr><td>"做某连续指标与疾病结局的 Cox 回归"</td>
+    <td>暴露变量准备 → 协变量集 → 整合多源结局 → Cox 模型 + 森林图</td></tr>
+<tr><td>"用 RCS 看暴露和结局的非线性关系"</td>
+    <td>限制性立方样条建模 + 节点选择 + 可视化代码</td></tr>
+<tr><td>"按经典算法分某疾病亚型"</td>
+    <td>直接调用包内对应的 <code>*_Comprehensive_diagnosis()</code> 等专用函数</td></tr>
+</table>
+</div>
+
+<div class="card info">
+<h3>🎯 解决的核心问题</h3>
+<ul>
+<li><b>UKB 字段命名复杂</b>：<code>p&lt;FieldID&gt;_i&lt;Instance&gt;_a&lt;Array&gt;</code>，一个 ICD10 字段就有 260 个 array 列</li>
+<li><b>多源结局需要按优先级合并</b>：算法定义 &gt; 首发疾病登记 &gt; 住院 ICD &gt; 自报，取最早日期</li>
+<li><b>专用函数海量</b>：糖尿病亚型分类、CKD 分期、生物年龄、肾功能、依从性评分…逐一手写易错</li>
+<li><b>建模流水线长</b>：暴露 + 协变量 + 多结局 + Cox/RCS/中介分析，需要稳定模板</li>
+</ul>
+</div>
+
+<h2 id="workflow">🧭 两条核心使用主线</h2>
+
+<div class="step">
+<span class="step-num">A</span><strong>表型提取主线</strong>：用户给出表型名称（中文或英文）→ skill 从字典展开所有相关字段 → 字段存在性校验 → 调用 easyUKB 批量提取函数 → 衍生复合变量
+</div>
+
+<div class="step">
+<span class="step-num">B</span><strong>关联分析主线</strong>：用户指定暴露与结局 → 加入协变量集 → 整合多源结局 → 选择模型（Cox / 逻辑 / RCS / 多状态）→ 输出 HR 表与可视化
+</div>
+
+<div class="mermaid">
+flowchart TD
+  U([用户研究问题]) --> Q{分类}
+  Q -->|"提取 X 字段"| A1[查字典展开 array]
+  Q -->|"暴露→结局 关联分析"| B1[设计暴露与结局]
+  A1 --> A2[ID.xlsx 字段存在性校验]
+  A2 --> A3["batch_merge_data_optimized()"]
+  A3 --> A4[衍生复合变量]
+  A4 --> R1([原始矩阵 + 衍生变量])
+  B1 --> B2[加协变量]
+  B2 --> B3[整合多源结局]
+  B3 --> B4[Cox / 逻辑 / RCS / 中介]
+  B4 --> R2([HR 表 + 森林图 + 中介分解])
+  R1 --> R2
+  style A1 fill:#dbeafe,stroke:#2563eb
+  style B1 fill:#fef3c7,stroke:#f59e0b
+  style R1 fill:#dcfce7,stroke:#16a34a
+  style R2 fill:#dcfce7,stroke:#16a34a
+</div>
+
+<h2 id="field-lookup">🔍 字段查询子系统</h2>
+
+<h3>三层字段查找优先级</h3>
+<div class="mermaid">
+flowchart LR
+  Q[用户提到表型] --> P1{是否含 FieldID?}
+  P1 -->|有 ID| L[查字典 title 验证]
+  P1 -->|只有中文名| K[关键词搜 title 列]
+  L --> EXP[展开所有 _iX_aY 列]
+  K --> EXP
+  EXP --> V[与 ID.xlsx 求交集]
+  V --> OUT[生成提取列表]
+  style EXP fill:#fef3c7,stroke:#f59e0b
+  style OUT fill:#dcfce7,stroke:#16a34a
+</div>
+
+<h3>内置字段字典</h3>
+<div class="card">
+<table>
+<tr><th>属性</th><th>说明</th></tr>
+<tr><td>位置</td><td><code>assets/dataset.data_dictionary.xlsx</code></td></tr>
+<tr><td>体积</td><td>约 5 MB（公开元数据，非个体数据）</td></tr>
+<tr><td>行数</td><td>约 38,656 行，覆盖所有展开后的字段列名</td></tr>
+<tr><td>关键列</td><td><code>ID, title, Instance, Array, name, units, folder_path, entity, type, coding_name</code></td></tr>
+<tr><td>查询工具</td><td><code>scripts/lookup_fields.py [--dict path] &lt;UKB_rawdata&gt; &lt;FieldID&gt;...</code></td></tr>
+<tr><td>字典优先级</td><td>命令行 <code>--dict</code> &gt; 环境变量 <code>UKB_DICT_PATH</code> &gt; skill 内置 &gt; UKB_rawdata 同级</td></tr>
+</table>
+</div>
+
+<h2 id="extraction">📤 数据提取层</h2>
+
+<h3>核心入口函数</h3>
+<div class="card">
+<table>
+<tr><th>函数</th><th>用途</th></tr>
+<tr><td><code>set_data_path(path)</code> / <code>get_data_path()</code></td>
+    <td>会话级设置/读取 UKB 数据根目录，后续函数自动使用</td></tr>
+<tr><td><code>Common_data_extraction(path, id, name)</code></td>
+    <td>少量字段提取并即时重命名；<code>id</code> 与 <code>name</code> 长度须相等</td></tr>
+<tr><td><code>batch_merge_data_optimized(data_path, id_list)</code></td>
+    <td><b>批量字段优先选这个</b>，同文件多字段会缓存复用切片，I/O 显著提速</td></tr>
+<tr><td><code>batch_merge_data(path, id_list)</code></td>
+    <td>常规批量提取版本，适合一次性少量字段</td></tr>
+<tr><td><code>time_Extract(path)</code></td>
+    <td>"时间骨架"：自动整合基线日期、抽血日期、失访日期、死亡日期、出生日期，<br/>
+        计算 outcome_time（结局窗口结束）与 outcome_age（结局年龄）</td></tr>
+<tr><td><code>ukb_data_prepare()</code></td>
+    <td>研究主表骨架准备（参与者基线 + 时间轴）</td></tr>
+</table>
+</div>
+
+<div class="card ok">
+<h3>✅ 标准提取代码模板</h3>
+<pre><code>library(easyUKB)
+library(readxl)
+
+# 1. 设路径（后续函数自动用）
+set_data_path("&lt;UKB_rawdata 绝对路径&gt;")
+
+# 2. 字段存在性校验
+id_idx <- read_excel(file.path(get_data_path(), "ID.xlsx"))
+needed <- intersect(my_field_list, id_idx[["ID"]])
+
+# 3. 批量提取
+df <- batch_merge_data_optimized(
+  data_path = get_data_path(),
+  id_list   = needed
+)
+
+# 4. 时间骨架（基线/失访/死亡日期 + outcome_time）
+times <- time_Extract(get_data_path())</code></pre>
+</div>
+
+<h2 id="outcomes">🎯 结局整合（多源 + 优先级合并器）</h2>
+
+<p>UKB 同一个疾病结局可以从多个数据源拿到。Skill 严格按数据质量优先级合并：</p>
+
+<div class="mermaid">
+flowchart TB
+  A["算法定义结局<br/>Algorithmically_defined_outcomes_*"] -.最优.-> M
+  B["首发疾病登记<br/>First_occurrences_*"] -.次.-> M
+  C["住院诊断<br/>Hospital_inpatient_* (ICD10/9/OPCS-4)"] -.三.-> M
+  D["自报疾病/操作<br/>p20002 / p20004"] -.末.-> M
+  M["combine_diseases_and_date<br/>逐参与者 pmin(..., na.rm=TRUE)<br/>取最早可用日期"] --> E["结局日期 + 二分类标记"]
+  style A fill:#dcfce7
+  style B fill:#dbeafe
+  style C fill:#fef3c7
+  style D fill:#fee2e2
+  style M fill:#fce7f3,stroke:#db2777
+</div>
+
+<h3>常用合并器</h3>
+<div class="card">
+<table>
+<tr><th>函数</th><th>用途</th></tr>
+<tr><td><code>combine_diseases_and_date</code></td><td>多日期向量逐参与者取最早 → 最早发病/事件日</td></tr>
+<tr><td><code>combine_diseases_and_age</code></td><td>同上但对年龄向量</td></tr>
+<tr><td><code>combine_all_diseases_date</code> / <code>combine_all_diseases_age</code></td><td>跨多病种汇总日期/年龄</td></tr>
+<tr><td><code>convert_dates_to_binary</code></td><td>结局日期 → 0/1（在随访窗口内）</td></tr>
+<tr><td><code>merge_disease_sources</code></td><td>多源结局对齐后合并到主表</td></tr>
+<tr><td><code>merge_disease_dataframes</code></td><td>跨数据框结局合并</td></tr>
+<tr><td><code>create_disease_diagnosis</code></td><td>综合诊断/操作列 → 最终病种字段</td></tr>
+<tr><td><code>death_diagnosis</code></td><td>整合主要死因 + 次要死因（p40001/p40002）</td></tr>
+</table>
+</div>
+
+<h3>诊断族函数（按数据源分组）</h3>
+<div class="card">
+<table>
+<tr><th>数据源</th><th>诊断函数</th><th>日期函数</th></tr>
+<tr><td>住院诊断 ICD10</td>
+    <td><code>Hospital_inpatient_Diagnoses</code><br/><code>Hospital_inpatient_Diagnoses_date_ICD10</code></td>
+    <td><code>Hospital_inpatient_Diagnoses_date</code><br/><code>Hospital_inpatient_Diagnoses_date_list</code></td></tr>
+<tr><td>住院诊断 ICD9</td>
+    <td><code>Hospital_inpatient_Diagnoses_date_ICD9</code></td><td><code>ICD9_41271_41281</code></td></tr>
+<tr><td>OPCS-4 手术</td>
+    <td><code>Hospital_operative_Diagnoses</code><br/><code>Hospital_operative_Diagnoses_date_ICD10</code></td>
+    <td><code>Hospital_operative_Diagnoses_date_list</code></td></tr>
+<tr><td>癌症登记</td>
+    <td><code>Hospital_cancer_Diagnoses</code><br/><code>Hospital_cancer_Diagnoses_date_ICD10</code></td>
+    <td><code>Hospital_cancer_Diagnoses_date_list</code></td></tr>
+<tr><td>首发疾病登记</td>
+    <td><code>First_occurrences_single_disease_diagnosis</code><br/><code>First_occurrences_multiple_disease_diagnosis</code></td>
+    <td>函数内部直接关联首发日期字段</td></tr>
+<tr><td>自报疾病 (p20002)</td>
+    <td><code>p20002_verbal_interview_diagnosis</code><br/><code>p20002_Extract_Convert</code></td>
+    <td><code>p20002_disease_age</code> / <code>p20002_disease_date</code> / <code>p20002_Verbal_interview_disease_age_date</code></td></tr>
+<tr><td>自报操作 (p20004)</td>
+    <td><code>p20004_verbal_interview_batch</code></td>
+    <td><code>p20004_disease_age</code> / <code>p20004_disease_date</code></td></tr>
+<tr><td>自报肿瘤 (p20001)</td>
+    <td><code>p20001_verbal_interview_diagnosis</code></td>
+    <td><code>p20001_disease_age</code> / <code>p20001_disease_date</code></td></tr>
+<tr><td>算法定义结局</td><td colspan="2"><code>Algorithmically_defined_outcomes</code> / <code>Algorithmically_defined_outcomes_Extract</code></td></tr>
+</table>
+</div>
+
+<h2 id="derived">🧮 衍生指标计算</h2>
+
+<p>包内已经把临床/流病常用衍生指标固化成函数，无需手写公式。</p>
+
+<div class="module-grid">
+  <div class="module-card" style="background:#0891b2;">
+    <div class="icon">💉</div>
+    <div class="name">血糖/胰岛素抵抗</div>
+    <div class="count">eGDR, IR_indices, SHR, Diabetes 综合诊断, Diabetes_duration</div>
+  </div>
+  <div class="module-card" style="background:#dc2626;">
+    <div class="icon">❤️</div>
+    <div class="name">心血管风险评分</div>
+    <div class="count">Framingham, Prevent_CVD_Risk, ePWV, RPP, CKM_stage</div>
+  </div>
+  <div class="module-card" style="background:#16a34a;">
+    <div class="icon">🫘</div>
+    <div class="name">肾功能</div>
+    <div class="count">eGFR (FAS/EPI), CKD_stage, calc_uacr, eCRF, calculate_CCR, dex_eGFR, delta_eGFR</div>
+  </div>
+  <div class="module-card" style="background:#7c3aed;">
+    <div class="icon">⏳</div>
+    <div class="name">生物年龄</div>
+    <div class="count">BioAge (GOLD/Light), PhenotypicAge, BioAge_Acceleration, MetAge, ProtAge</div>
+  </div>
+  <div class="module-card" style="background:#ea580c;">
+    <div class="icon">⚖️</div>
+    <div class="name">肥胖/代谢综合征</div>
+    <div class="count">BMI_group, abdominal_obesity, obesity_indices, metabolic_syndrome, Dyslipidemia, MHO</div>
+  </div>
+  <div class="module-card" style="background:#9333ea;">
+    <div class="icon">🩸</div>
+    <div class="name">血液衍生指标</div>
+    <div class="count">Derive_Blood_Indices, CSPV, Process_Delta_Rank_Matrix</div>
+  </div>
+  <div class="module-card" style="background:#65a30d;">
+    <div class="icon">🏃</div>
+    <div class="name">健康生活方式评分</div>
+    <div class="count">Healthy_diet_score, Healthy_sleep_score, IPAQ_activity_group, recode_scores</div>
+  </div>
+  <div class="module-card" style="background:#0d9488;">
+    <div class="icon">🩺</div>
+    <div class="name">高血压判定</div>
+    <div class="count">diagnose_baseline_hypertension, diagnose_hypertension_byBP, calculate_CSPV</div>
+  </div>
+  <div class="module-card" style="background:#854d0e;">
+    <div class="icon">🧪</div>
+    <div class="name">综合指数</div>
+    <div class="count">calculate_All_Derived_Indices（一键算所有衍生指标）, comorbidity, ASM, MHO</div>
+  </div>
+</div>
+
+<h2 id="modeling">📊 关联建模与可视化</h2>
+
+<div class="card">
+<table>
+<tr><th>模型类型</th><th>关键函数</th><th>输出</th></tr>
+<tr><td>单变量 Cox 回归</td>
+    <td><code>perform_univariate_cox</code><br/><code>perform_univariate_cox_adjusted</code></td>
+    <td>HR + 95% CI 表</td></tr>
+<tr><td>批量生存分析</td>
+    <td><code>batch_survival_analysis</code></td>
+    <td>n 个结局 × m 个暴露的 HR 矩阵</td></tr>
+<tr><td>C-index 评估</td>
+    <td><code>batch_cindex_analysis</code></td>
+    <td>模型区分度对比表</td></tr>
+<tr><td>ROC / AUC</td>
+    <td><code>batch_roc_analysis</code><br/><code>perform_overall_roc_analysis</code><br/><code>find_optimal_cutoff</code></td>
+    <td>AUC 表 + 最佳切点</td></tr>
+<tr><td>批量线性回归</td>
+    <td><code>perform_batch_linear_regression</code><br/><code>Statistics_lm</code></td>
+    <td>β + p 表（连续结局）</td></tr>
+<tr><td>差异分析</td>
+    <td><code>perform_differential_analysis</code></td>
+    <td>火山图数据（蛋白/代谢组）</td></tr>
+<tr><td>生存曲线</td>
+    <td><code>plot_single_survival_curve</code><br/><code>plot_top_survival_curves</code></td>
+    <td>Kaplan-Meier 曲线 PNG</td></tr>
+<tr><td>火山图</td>
+    <td><code>plot_volcano</code></td>
+    <td>差异分析可视化</td></tr>
+<tr><td>汇总表</td>
+    <td><code>save_cox_results</code><br/><code>create_summary_table</code><br/><code>create_overall_auc_summary_table</code></td>
+    <td>论文级结果表</td></tr>
+<tr><td>缺失值处理</td>
+    <td><code>impute_knn</code> / <code>impute_mean</code> / <code>impute_median</code><br/><code>impute_mice</code> / <code>impute_rf</code> / <code>batch_impute</code></td>
+    <td>多种填补策略对比</td></tr>
+<tr><td>蛋白对/基因对分析</td>
+    <td><code>build_protein_pair_matrix</code><br/><code>filter_protein_pairs</code><br/><code>extract_common_significant_pairs</code><br/><code>find_consistent_high_auc_genes_overall</code></td>
+    <td>组学下游分析支持</td></tr>
+</table>
+</div>
+
+<h3>常用协变量集（可按研究问题选用）</h3>
+<div class="card info">
+<p>以下函数对应可重复使用的协变量构造模块（人口学 + 生活方式 + 临床基线）：</p>
+<table>
+<tr><th>类别</th><th>函数</th></tr>
+<tr><td>人口学</td><td><code>age_sex_income</code>, <code>education</code>, <code>employment</code>, <code>ethnicity</code>, <code>Townsend_deprivation_index</code>, <code>UKB_Assessment_Centre</code></td></tr>
+<tr><td>生活方式</td><td><code>Smoking_status</code>, <code>Alcohol_status</code>, <code>Alcohol_intake_frequency</code>, <code>Physical_activity</code>, <code>IPAQ_activity_group</code>, <code>Sleep</code>, <code>Healthy_diet_score</code>, <code>Vitamin_and_mineral_supplements</code></td></tr>
+<tr><td>体格</td><td><code>calculate_BMI_group</code>, <code>Waist_circumference</code>, <code>obesity</code>, <code>Hand_grip_strength_kg</code></td></tr>
+<tr><td>临床基线</td><td><code>SBP_DBP</code>, <code>Pulse_rate</code>, <code>blood_pressure_data</code>, <code>blood_biochemistry</code>, <code>blood_count</code></td></tr>
+<tr><td>环境暴露</td><td><code>air_pollution</code>, <code>greenspace</code>, <code>residential_noise_pollution</code>, <code>sun_exposure_data</code></td></tr>
+<tr><td>家族史</td><td><code>family_illnesses</code>, <code>family_survival_status</code></td></tr>
+<tr><td>遗传调整</td><td><code>Genetic_principal_components</code></td></tr>
+</table>
+</div>
+<h2 id="modules">📦 16 个功能模块（共 218 个函数）</h2>
+<p>所有函数按用途归入 16 个模块，点击卡片跳转到对应函数详表。</p>
+<div class="module-grid">
+  <a href="#mod-核心 I/O" class="module-card" style="background:#2563eb;">
+    <div class="icon">🗄️</div>
+    <div class="name">核心 I/O</div>
+    <div class="count">15 个函数</div>
+  </a>
+  <a href="#mod-住院诊断" class="module-card" style="background:#dc2626;">
+    <div class="icon">🏥</div>
+    <div class="name">住院诊断</div>
+    <div class="count">20 个函数</div>
+  </a>
+  <a href="#mod-算法定义结局" class="module-card" style="background:#7c3aed;">
+    <div class="icon">⚙️</div>
+    <div class="name">算法定义结局</div>
+    <div class="count">1 个函数</div>
+  </a>
+  <a href="#mod-死亡/癌症登记" class="module-card" style="background:#1f2937;">
+    <div class="icon">⚰️</div>
+    <div class="name">死亡/癌症登记</div>
+    <div class="count">3 个函数</div>
+  </a>
+  <a href="#mod-自报数据" class="module-card" style="background:#0891b2;">
+    <div class="icon">📋</div>
+    <div class="name">自报数据</div>
+    <div class="count">40 个函数</div>
+  </a>
+  <a href="#mod-结局合并器" class="module-card" style="background:#0d9488;">
+    <div class="icon">🔗</div>
+    <div class="name">结局合并器</div>
+    <div class="count">6 个函数</div>
+  </a>
+  <a href="#mod-衍生指标" class="module-card" style="background:#16a34a;">
+    <div class="icon">🧮</div>
+    <div class="name">衍生指标</div>
+    <div class="count">49 个函数</div>
+  </a>
+  <a href="#mod-生化/蛋白/代谢组" class="module-card" style="background:#9333ea;">
+    <div class="icon">🧬</div>
+    <div class="name">生化/蛋白/代谢组</div>
+    <div class="count">12 个函数</div>
+  </a>
+  <a href="#mod-人体测量学" class="module-card" style="background:#db2777;">
+    <div class="icon">📏</div>
+    <div class="name">人体测量学</div>
+    <div class="count">2 个函数</div>
+  </a>
+  <a href="#mod-生活方式" class="module-card" style="background:#65a30d;">
+    <div class="icon">🏃</div>
+    <div class="name">生活方式</div>
+    <div class="count">11 个函数</div>
+  </a>
+  <a href="#mod-环境暴露" class="module-card" style="background:#15803d;">
+    <div class="icon">🌳</div>
+    <div class="name">环境暴露</div>
+    <div class="count">3 个函数</div>
+  </a>
+  <a href="#mod-人口社会学" class="module-card" style="background:#854d0e;">
+    <div class="icon">👥</div>
+    <div class="name">人口社会学</div>
+    <div class="count">7 个函数</div>
+  </a>
+  <a href="#mod-缺失值处理" class="module-card" style="background:#475569;">
+    <div class="icon">🔧</div>
+    <div class="name">缺失值处理</div>
+    <div class="count">4 个函数</div>
+  </a>
+  <a href="#mod-建模/可视化" class="module-card" style="background:#0369a1;">
+    <div class="icon">📊</div>
+    <div class="name">建模/可视化</div>
+    <div class="count">10 个函数</div>
+  </a>
+  <a href="#mod-其他工具" class="module-card" style="background:#6b7280;">
+    <div class="icon">🛠️</div>
+    <div class="name">其他工具</div>
+    <div class="count">35 个函数</div>
+  </a>
+</div>
+<h2 id="manual">📖 函数手册（按模块展开）</h2>
+<p>每个模块下列出所有函数的<strong>真实签名</strong>（直接从 R 源码 roxygen 注释提取）。完整 <code>@param</code> / <code>@return</code> / <code>@examples</code> 见 <code>references/09-all-functions-manual.md</code>。点击 ▶ 展开。</p>
+<details id="mod-核心 I/O">
+<summary style="color:#2563eb;">🗄️ <b>核心 I/O</b> <span style="color:#6b7280;font-weight:normal;">（15 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Common_data_extraction</code></td><td><code style="font-size:11px;">(path = NULL, id, name)</code></td><td style="font-size:12px;color:#6b7280;">Common_data_extraction.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>add_col</code></td><td><code style="font-size:11px;">(data, colname = NULL, value = NULL, condition = NULL, position = NULL)</code></td><td style="font-size:12px;color:#6b7280;">add_col.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>batch_merge_data</code></td><td><code style="font-size:11px;">(path = NULL, id_list)</code></td><td style="font-size:12px;color:#6b7280;">batch_merge_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>batch_merge_data_optimized</code></td><td><code style="font-size:11px;">(data_path = NULL, id_list)</code></td><td style="font-size:12px;color:#6b7280;">batch_merge_data_optimized.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>get_data_path</code></td><td><code style="font-size:11px;">()</code></td><td style="font-size:12px;color:#6b7280;">data_config.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>get_ukb_path</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">data_config.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>set_data_path</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">data_config.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>handle_special_values</code></td><td><code style="font-size:11px;">(x)</code></td><td style="font-size:12px;color:#6b7280;">handle_special_values.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>merge_col</code></td><td><code style="font-size:11px;">(df1, df2, id_col = &quot;eid&quot;)</code></td><td style="font-size:12px;color:#6b7280;">merge_col.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_exact_age</code></td><td><code style="font-size:11px;">(birth_date, event_date)</code></td><td style="font-size:12px;color:#6b7280;">time_Extract.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>time_Extract</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">time_Extract.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>validate_age_calculation</code></td><td><code style="font-size:11px;">(data)</code></td><td style="font-size:12px;color:#6b7280;">time_Extract.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>ukb_data_prepare</code></td><td><code style="font-size:11px;">(path = NULL, output_dir = NULL, chunk_size = 80, start_number = 1, verbose = TRU…)</code></td><td style="font-size:12px;color:#6b7280;">ukb_data_prepare.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>.onAttach</code></td><td><code style="font-size:11px;">(libname, pkgname)</code></td><td style="font-size:12px;color:#6b7280;">zzz.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>.onLoad</code></td><td><code style="font-size:11px;">(libname, pkgname)</code></td><td style="font-size:12px;color:#6b7280;">zzz.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+</table>
+</details>
+<details id="mod-住院诊断">
+<summary style="color:#dc2626;">🏥 <b>住院诊断</b> <span style="color:#6b7280;font-weight:normal;">（20 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Hospital_cancer_Diagnoses</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_cancer_Diagnoses.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_cancer_Diagnoses_date</code></td><td><code style="font-size:11px;">(p40006, p40005, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_cancer_Diagnoses_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_cancer_Diagnoses_date_list</code></td><td><code style="font-size:11px;">(p40006, p40005, disease_list)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_cancer_Diagnoses_date_list.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_inpatient_Diagnoses</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_inpatient_Diagnoses.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_inpatient_Diagnoses_date</code></td><td><code style="font-size:11px;">(p41270, p41280, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_inpatient_Diagnoses_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_inpatient_Diagnoses_date_ICD10</code></td><td><code style="font-size:11px;">(path = NULL, disease_list)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_inpatient_Diagnoses_date_ICD10.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_inpatient_Diagnoses_date_ICD9</code></td><td><code style="font-size:11px;">(path = NULL, disease_list)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_inpatient_Diagnoses_date_ICD9.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_inpatient_Diagnoses_date_list</code></td><td><code style="font-size:11px;">(p41270, p41280, disease_list)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_inpatient_Diagnoses_date_list.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_operative_Diagnoses</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_operative_Diagnoses.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_operative_Diagnoses_date</code></td><td><code style="font-size:11px;">(p41272, p41282, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_operative_Diagnoses_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_operative_Diagnoses_date_list</code></td><td><code style="font-size:11px;">(p41272, p41282, disease_list)</code></td><td style="font-size:12px;color:#6b7280;">Hospital_operative_Diagnoses_date_list.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_inpatient_Diagnoses_ICD9</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">ICD9_41271_41281.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hospital_inpatient_Diagnoses_date_list_ICD9</code></td><td><code style="font-size:11px;">(p41271, p41281, disease_list)</code></td><td style="font-size:12px;color:#6b7280;">ICD9_41271_41281.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_p41271_ultimate</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">ICD9_41271_41281.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p41271_data</code></td><td><code style="font-size:11px;">(path)</code></td><td style="font-size:12px;color:#6b7280;">ICD9_41271_41281.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p41281_data</code></td><td><code style="font-size:11px;">(path)</code></td><td style="font-size:12px;color:#6b7280;">ICD9_41271_41281.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_p41270_ultimate</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">convert_p41270_ultimate.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_p41272_ultimate</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">convert_p41272_ultimate.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p41270_data</code></td><td><code style="font-size:11px;">(path)</code></td><td style="font-size:12px;color:#6b7280;">p41270_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p41272_data</code></td><td><code style="font-size:11px;">(path)</code></td><td style="font-size:12px;color:#6b7280;">p41272_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-算法定义结局">
+<summary style="color:#7c3aed;">⚙️ <b>算法定义结局</b> <span style="color:#6b7280;font-weight:normal;">（1 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Algorithmically_defined_outcomes_Extract</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Algorithmically_defined_outcomes_Extract.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-死亡/癌症登记">
+<summary style="color:#1f2937;">⚰️ <b>死亡/癌症登记</b> <span style="color:#6b7280;font-weight:normal;">（3 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>convert_p40006_ultimate</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">convert_p40006_ultimate.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p40005_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p40005_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p40006_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p40006_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-自报数据">
+<summary style="color:#0891b2;">📋 <b>自报数据</b> <span style="color:#6b7280;font-weight:normal;">（40 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Self_report_DR_diagnosis</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_DR_diagnosis.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Self_report_diagnosis_p6150</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_diagnosis_p6150.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Self_report_drug_p10005</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p10005.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>clean_medication_data</code></td><td><code style="font-size:11px;">(med_string)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p10005.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>create_med_col_name</code></td><td><code style="font-size:11px;">(med)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p10005.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>has_medication</code></td><td><code style="font-size:11px;">(med_string, medication)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p10005.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>Self_report_drug_p6154_p10004</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p6154_p10004.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>clean_medication_data</code></td><td><code style="font-size:11px;">(med_string)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p6154_p10004.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>create_med_col_name</code></td><td><code style="font-size:11px;">(med)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p6154_p10004.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>has_medication</code></td><td><code style="font-size:11px;">(med_string, medication)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p6154_p10004.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>Self_report_drug_p6177_p6153</code></td><td><code style="font-size:11px;">(path = NULL,instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Self_report_drug_p6177_p6153.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_p20001_to_coding</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">convert_p20001_to_coding.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_p20002_to_coding</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">convert_p20002_to_coding.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_p20003_to_coding</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">convert_p20003_to_coding.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_p20004_to_coding</code></td><td><code style="font-size:11px;">(data, path)</code></td><td style="font-size:12px;color:#6b7280;">convert_p20004_to_coding.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20001_Extract_Convert</code></td><td><code style="font-size:11px;">(path = NULL, instances=0)</code></td><td style="font-size:12px;color:#6b7280;">p20001_Extract_Convert.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20001_Verbal_interview_disease_age_date</code></td><td><code style="font-size:11px;">(p20001_df, p20006_df, p20007_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20001_Verbal_interview_disease_age_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20001_data</code></td><td><code style="font-size:11px;">(path = NULL, instances=0)</code></td><td style="font-size:12px;color:#6b7280;">p20001_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20001_disease_age</code></td><td><code style="font-size:11px;">(p20001_df, p20007_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20001_disease_age.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20001_disease_date</code></td><td><code style="font-size:11px;">(p20001_df, p20006_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20001_disease_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20001_verbal_interview_diagnosis</code></td><td><code style="font-size:11px;">(path = NULL,disease_list,instances=0)</code></td><td style="font-size:12px;color:#6b7280;">p20001_verbal_interview_diagnosis.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20002_Extract_Convert</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20002_Extract_Convert.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20002_Verbal_interview_disease_age_date</code></td><td><code style="font-size:11px;">(p20002_df, p20008_df, p20009_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20002_Verbal_interview_disease_age_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20002_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20002_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20002_disease_age</code></td><td><code style="font-size:11px;">(p20002_df, p20009_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20002_disease_age.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20002_disease_date</code></td><td><code style="font-size:11px;">(p20002_df, p20008_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20002_disease_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20002_verbal_interview_diagnosis</code></td><td><code style="font-size:11px;">(path = NULL, disease_list, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20002_verbal_interview_diagnosis.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20003_Extract_Convert</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20003_Extract_Convert.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20003_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20003_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20003_disease_medicine</code></td><td><code style="font-size:11px;">(p20003_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20003_disease_medicine.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20004_Extract_Convert</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20004_Extract_Convert.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20004_Verbal_interview_operation_age_date</code></td><td><code style="font-size:11px;">(p20004_df, p20010_df, p20011_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20004_Verbal_interview_operation_age_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20004_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20004_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20004_disease_age</code></td><td><code style="font-size:11px;">(p20004_df, p20011_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20004_disease_age.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20004_disease_date</code></td><td><code style="font-size:11px;">(p20004_df, p20010_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">p20004_disease_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20004_verbal_interview_batch</code></td><td><code style="font-size:11px;">(path = NULL, disease_list, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20004_verbal_interview_batch.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20006_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20006_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20007_data</code></td><td><code style="font-size:11px;">(path = NULL, instances=0)</code></td><td style="font-size:12px;color:#6b7280;">p20007_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20008_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20008_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20009_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20009_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-结局合并器">
+<summary style="color:#0d9488;">🔗 <b>结局合并器</b> <span style="color:#6b7280;font-weight:normal;">（6 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>combine_disease_ages</code></td><td><code style="font-size:11px;">(time = NULL, ...)</code></td><td style="font-size:12px;color:#6b7280;">combine_disease_ages.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>combine_disease_dates</code></td><td><code style="font-size:11px;">(time=NULL, ...)</code></td><td style="font-size:12px;color:#6b7280;">combine_disease_dates.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_dates_to_binary</code></td><td><code style="font-size:11px;">(data)</code></td><td style="font-size:12px;color:#6b7280;">convert_dates_to_binary.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>get_disease_names</code></td><td><code style="font-size:11px;">(col_names)</code></td><td style="font-size:12px;color:#6b7280;">merge_disease_dataframes.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>merge_disease_dataframes</code></td><td><code style="font-size:11px;">(df1, df2, keep_base_cols = TRUE, base_cols = NULL)</code></td><td style="font-size:12px;color:#6b7280;">merge_disease_dataframes.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>merge_disease_sources</code></td><td><code style="font-size:11px;">(questionnaire_var, age_diagnosis_var)</code></td><td style="font-size:12px;color:#6b7280;">merge_disease_sources.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-衍生指标">
+<summary style="color:#16a34a;">🧮 <b>衍生指标</b> <span style="color:#6b7280;font-weight:normal;">（49 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>calculate_ASM</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_ASM.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_All_Derived_Indices</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_All_Derived_Indices.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_BMI_group</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0, asian_ethnicities = c( &quot;Indian&quot;, &quot;Pakistani&quot;, &quot;Bangla…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_BMI_group.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>classify_bmi</code></td><td><code style="font-size:11px;">(bmi, asian)</code></td><td style="font-size:12px;color:#6b7280;">calculate_BMI_group.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calculate_BioAge_Acceleration</code></td><td><code style="font-size:11px;">(data, chronological_age, biological_age, sex = NULL, id = &quot;eid&quot;, extreme_thresho…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_BioAge_Acceleration.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>compute_accel</code></td><td><code style="font-size:11px;">(sub_df)</code></td><td style="font-size:12px;color:#6b7280;">calculate_BioAge_Acceleration.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>error</code></td><td><code style="font-size:11px;">(e)</code></td><td style="font-size:12px;color:#6b7280;">calculate_BioAge_Acceleration.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calculate_BioAges</code></td><td><code style="font-size:11px;">(path = NULL,instance=0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_BioAges.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_CCR</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_CCR.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_CKD_stage</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0, egfr_col = &quot;eGFR_EPI_2021_scr&quot;, uacr_col = NULL, meth…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_CKD_stage.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_CKM_stage</code></td><td><code style="font-size:11px;">(path=NULL, instance = 0, egfr_col = &quot;eGFR_EPI_2021_scr&quot;, uacr_col = &quot;uacr_mg_g&quot;,…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_CKM_stage.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_CSPV</code></td><td><code style="font-size:11px;">(path = NULL, instances = c(0, 1, 2, 3), method = &quot;discrete&quot;)</code></td><td style="font-size:12px;color:#6b7280;">calculate_CSPV.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>extract_instance</code></td><td><code style="font-size:11px;">(inst)</code></td><td style="font-size:12px;color:#6b7280;">calculate_CSPV.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calc_free_testosterone_ve</code></td><td><code style="font-size:11px;">(T, SHBG, ALB)</code></td><td style="font-size:12px;color:#6b7280;">calculate_Derive_Blood_Indices.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calculate_Derive_Blood_Indices</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_Derive_Blood_Indices.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>safe_div</code></td><td><code style="font-size:11px;">(num, den)</code></td><td style="font-size:12px;color:#6b7280;">calculate_Derive_Blood_Indices.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calculate_Dyslipidemia</code></td><td><code style="font-size:11px;">(path=NULL, tg_threshold = 1.7)</code></td><td style="font-size:12px;color:#6b7280;">calculate_Dyslipidemia.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_GOLD_BioAge_NHANES</code></td><td><code style="font-size:11px;">(data)</code></td><td style="font-size:12px;color:#6b7280;">calculate_GOLD_BioAge_NHANES.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_GOLD_BioAge_UKB</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_GOLD_BioAge_UKB.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_GOLD_MetAge</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">calculate_GOLD_MetAge.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_GOLD_ProtAge</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">calculate_GOLD_ProtAge.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_IR_indices</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_IR_indices.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_Light_BioAge_NHANES</code></td><td><code style="font-size:11px;">(data)</code></td><td style="font-size:12px;color:#6b7280;">calculate_Light_BioAge_NHANES.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_Light_BioAge_UKB</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_Light_BioAge_UKB.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_MHO</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_MHO.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_PhenotypicAge</code></td><td><code style="font-size:11px;">(path=NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_PhenotypicAge.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_Prevent_CVD_Risk</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_Prevent_CVD_Risk.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_RPP</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_RPP.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_SHR</code></td><td><code style="font-size:11px;">(path = NULL,instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_SHR.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_abdominal_obesity</code></td><td><code style="font-size:11px;">(path=NULL, instance=0, criteria = c(&quot;AHA_metabolic&quot;, &quot;IDF&quot;), asian_ethnicities =…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_abdominal_obesity.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>read_disease_data</code></td><td><code style="font-size:11px;">(filepath)</code></td><td style="font-size:12px;color:#6b7280;">calculate_comorbidity.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calculate_delta_eGFR</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">calculate_delta_eGFR.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_eCRF</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_eCRF.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_eGDR</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_eGDR.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_ePWV</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_ePWV.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_framingham_ukb</code></td><td><code style="font-size:11px;">(data, id_col = &quot;eid&quot;, age_col = &quot;age&quot;, sex_col = &quot;sex&quot;, tc_col = &quot;tc&quot;, hdl_col =…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_framingham_ukb.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>mmol_to_mgdl</code></td><td><code style="font-size:11px;">(x)</code></td><td style="font-size:12px;color:#6b7280;">calculate_framingham_ukb.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calculate_metabolic_syndrome</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0, tg_threshold = 1.7, abdominal_obesity_criteria = c(&quot;A…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_metabolic_syndrome.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_missing_rate</code></td><td><code style="font-size:11px;">(data, exclude_cols = &quot;eid&quot;)</code></td><td style="font-size:12px;color:#6b7280;">calculate_missing_rate.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_obesity_indices</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">calculate_obesity_indices.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calc_uacr</code></td><td><code style="font-size:11px;">(ualb, ucreat)</code></td><td style="font-size:12px;color:#6b7280;">calculate_recode_scores.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calculate_recode_scores</code></td><td><code style="font-size:11px;">(data, id_col = &quot;eid&quot;, age_col = &quot;Age&quot;, sex_col = &quot;Sex&quot;, ethnicity_col = NULL, bl…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_recode_scores.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>hba1c_mmol_to_pct</code></td><td><code style="font-size:11px;">(x)</code></td><td style="font-size:12px;color:#6b7280;">calculate_recode_scores.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>mmol_to_mgdl</code></td><td><code style="font-size:11px;">(x)</code></td><td style="font-size:12px;color:#6b7280;">calculate_recode_scores.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>predict_recode_cv</code></td><td><code style="font-size:11px;">(age, sbp, hba1c, tot_chol, hdl, creatinine, uacr, female = 0, black = 0, smoking…)</code></td><td style="font-size:12px;color:#6b7280;">calculate_recode_scores.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>umol_to_mgdl_creat</code></td><td><code style="font-size:11px;">(x)</code></td><td style="font-size:12px;color:#6b7280;">calculate_recode_scores.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>dex_eGFR</code></td><td><code style="font-size:11px;">(path = NULL,instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">dex_eGFR.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>eGFR_FAS_age</code></td><td><code style="font-size:11px;">(data, scr_mg.dl)</code></td><td style="font-size:12px;color:#6b7280;">eGFR_FAS_age.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>eGFR_FAS_height</code></td><td><code style="font-size:11px;">(data, scr_mg.dl)</code></td><td style="font-size:12px;color:#6b7280;">eGFR_FAS_height.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-生化/蛋白/代谢组">
+<summary style="color:#9333ea;">🧬 <b>生化/蛋白/代谢组</b> <span style="color:#6b7280;font-weight:normal;">（12 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>NMR_process</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">NMR_process.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Proteomics_covariate</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Proteomics_covariate.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>get_mode</code></td><td><code style="font-size:11px;">(x)</code></td><td style="font-size:12px;color:#6b7280;">Proteomics_covariate.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>Pulse_rate</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Pulse_rate.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>SBP_DBP</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">SBP_DBP.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>blood_biochemistry</code></td><td><code style="font-size:11px;">(path = NULL,instance=0)</code></td><td style="font-size:12px;color:#6b7280;">blood_biochemistry.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>blood_count</code></td><td><code style="font-size:11px;">(path = NULL,instance=0)</code></td><td style="font-size:12px;color:#6b7280;">blood_count.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>blood_pressure_data</code></td><td><code style="font-size:11px;">(path = NULL, instances=0)</code></td><td style="font-size:12px;color:#6b7280;">blood_pressure_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>blood_time</code></td><td><code style="font-size:11px;">(dt, date_pattern = &quot;p3166_i0_a&quot;)</code></td><td style="font-size:12px;color:#6b7280;">blood_time.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>extract_protein_data</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0, data = NULL, threshold_protein = 20, threshold_sample…)</code></td><td style="font-size:12px;color:#6b7280;">extract_protein_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>impute_protein</code></td><td><code style="font-size:11px;">(data, method = c(&quot;mean&quot;, &quot;median&quot;))</code></td><td style="font-size:12px;color:#6b7280;">extract_protein_data.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>filter_protein_pairs</code></td><td><code style="font-size:11px;">(pair_matrix, lower_threshold = 20, upper_threshold = 80)</code></td><td style="font-size:12px;color:#6b7280;">filter_protein_pairs.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-人体测量学">
+<summary style="color:#db2777;">📏 <b>人体测量学</b> <span style="color:#6b7280;font-weight:normal;">（2 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Waist_circumference</code></td><td><code style="font-size:11px;">(path = NULL, i = 0)</code></td><td style="font-size:12px;color:#6b7280;">Waist_circumference.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>obesity</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">obesity.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-生活方式">
+<summary style="color:#65a30d;">🏃 <b>生活方式</b> <span style="color:#6b7280;font-weight:normal;">（11 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Alcohol_intake_frequency</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Alcohol_intake_frequency.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Alcohol_status</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Alcohol_status.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Hand_grip_strength_kg</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Hand_grip_strength_kg.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Healthy_diet_score</code></td><td><code style="font-size:11px;">(path = NULL, i = 0)</code></td><td style="font-size:12px;color:#6b7280;">Healthy_diet_score.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Healthy_sleep_score</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Healthy_sleep_score.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Sleep</code></td><td><code style="font-size:11px;">(path = NULL,instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Sleep.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Smoking_status</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Smoking_status.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Vitamin_and_mineral_supplements_minerals</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Vitamin_and_mineral_supplements.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Vitamin_and_mineral_supplements_minerals</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Vitamin_and_mineral_supplements_minerals.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Vitamin_and_mineral_supplements_vitamins</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Vitamin_and_mineral_supplements_vitamins.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>extract_sleep_durations</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0, hours = 6)</code></td><td style="font-size:12px;color:#6b7280;">extract_sleep_durations.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-环境暴露">
+<summary style="color:#15803d;">🌳 <b>环境暴露</b> <span style="color:#6b7280;font-weight:normal;">（3 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>UKB_Assessment_Centre</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">UKB_Assessment_Centre.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>UKB_Assessment_Centre_gard</code></td><td><code style="font-size:11px;">()</code></td><td style="font-size:12px;color:#6b7280;">UKB_Assessment_Centre_gard.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>sun_exposure_data</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">sun_exposure_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-人口社会学">
+<summary style="color:#854d0e;">👥 <b>人口社会学</b> <span style="color:#6b7280;font-weight:normal;">（7 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Pregnancy</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Pregnancy.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>age_sex_income</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">age_sex_income.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>electronic_device_use</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">electronic_device_use.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>disease_to_var</code></td><td><code style="font-size:11px;">(disease)</code></td><td style="font-size:12px;color:#6b7280;">family_illnesses.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>family_illnesses</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">family_illnesses.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>process_family_illnesses_fast</code></td><td><code style="font-size:11px;">(dt, illness_col, prefix)</code></td><td style="font-size:12px;color:#6b7280;">family_illnesses.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>family_survival_status</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">family_survival_status.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-缺失值处理">
+<summary style="color:#475569;">🔧 <b>缺失值处理</b> <span style="color:#6b7280;font-weight:normal;">（4 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>batch_impute</code></td><td><code style="font-size:11px;">(data, threshold = 20)</code></td><td style="font-size:12px;color:#6b7280;">batch_impute.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>impute_mice</code></td><td><code style="font-size:11px;">(data, m = 5, maxit = 5, method = &quot;pmm&quot;)</code></td><td style="font-size:12px;color:#6b7280;">impute_mice.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>impute_rf</code></td><td><code style="font-size:11px;">(data, maxiter = 10, ntree = 100)</code></td><td style="font-size:12px;color:#6b7280;">impute_rf.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>remove_by_missing</code></td><td><code style="font-size:11px;">(data, max_col_missing = NULL, max_row_missing = NULL, exclude_cols = &quot;eid&quot;, verb…)</code></td><td style="font-size:12px;color:#6b7280;">remove_by_missing.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-建模/可视化">
+<summary style="color:#0369a1;">📊 <b>建模/可视化</b> <span style="color:#6b7280;font-weight:normal;">（10 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>batch_cindex_analysis</code></td><td><code style="font-size:11px;">(OS, proteins, time_col, status_col, predictors = NULL, method = &quot;HZ&quot;, verbose = …)</code></td><td style="font-size:12px;color:#6b7280;">batch_cindex_analysis.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>batch_roc_analysis</code></td><td><code style="font-size:11px;">(data, outcome, predictors = NULL, positive_class = &quot;1&quot;, plot_roc = FALSE, plot_n…)</code></td><td style="font-size:12px;color:#6b7280;">batch_roc_analysis.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>batch_survival_analysis</code></td><td><code style="font-size:11px;">(proteins, OS, covariates = NULL, grouping_method = &quot;median&quot;, quantile_threshold …)</code></td><td style="font-size:12px;color:#6b7280;">batch_survival_analysis.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>create_overall_auc_summary_table</code></td><td><code style="font-size:11px;">(roc_results_list, dataset_names)</code></td><td style="font-size:12px;color:#6b7280;">create_overall_auc_summary_table.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>newVb</code></td><td><code style="font-size:11px;">(data, new_col, ...)</code></td><td style="font-size:12px;color:#6b7280;">newVb.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>plot_single_survival_curve</code></td><td><code style="font-size:11px;">(data, pair_column, time, status, cutoff = 0, time_unit = &quot;years&quot;, output_dir = N…)</code></td><td style="font-size:12px;color:#6b7280;">plot_single_survival_curve.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>plot_summary</code></td><td><code style="font-size:11px;">(results, output_dir)</code></td><td style="font-size:12px;color:#6b7280;">plot_summary.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>plot_top_survival_curves</code></td><td><code style="font-size:11px;">(top_genes, survival_curves_data, time_unit, output_dir)</code></td><td style="font-size:12px;color:#6b7280;">plot_top_survival_curves.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>plot_volcano</code></td><td><code style="font-size:11px;">(results, output_dir)</code></td><td style="font-size:12px;color:#6b7280;">plot_volcano.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>safe_bind_rows</code></td><td><code style="font-size:11px;">(df1, df2, add_source = FALSE, source_names = c(&quot;df1&quot;, &quot;df2&quot;))</code></td><td style="font-size:12px;color:#6b7280;">safe_bind_rows.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+<details id="mod-其他工具">
+<summary style="color:#6b7280;">🛠️ <b>其他工具</b> <span style="color:#6b7280;font-weight:normal;">（35 个函数）</span></summary>
+<table>
+<tr><th>函数</th><th>签名</th><th>源文件</th><th>导出</th></tr>
+<tr><td><code>Diabetes_Comprehensive_diagnosis</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Diabetes_Comprehensive_diagnosis.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>check_medication</code></td><td><code style="font-size:11px;">(codes)</code></td><td style="font-size:12px;color:#6b7280;">Diabetes_Comprehensive_diagnosis.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>convert_codes_to_names</code></td><td><code style="font-size:11px;">(codes, coding_dict)</code></td><td style="font-size:12px;color:#6b7280;">Diabetes_Comprehensive_diagnosis.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>create_medication_column</code></td><td><code style="font-size:11px;">(data, original_col, drug_pattern)</code></td><td style="font-size:12px;color:#6b7280;">Diabetes_Comprehensive_diagnosis.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>Diabetes_duration</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">Diabetes_duration.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Fasting_time</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">Fasting_time.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Genetic_principal_components</code></td><td><code style="font-size:11px;">(path = NULL,n=20)</code></td><td style="font-size:12px;color:#6b7280;">Genetic_principal_components.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>Process_Delta_Rank_Matrix</code></td><td><code style="font-size:11px;">(rank_matrix,ppi)</code></td><td style="font-size:12px;color:#6b7280;">Process_Delta_Rank_Matrix.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>calculate_delta_rank</code></td><td><code style="font-size:11px;">(rank_mat, ppi_df)</code></td><td style="font-size:12px;color:#6b7280;">Process_Delta_Rank_Matrix.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>Statistics_lm</code></td><td><code style="font-size:11px;">(data, y_cols, x_cols, covars = character(0), na_action = c(&quot;na.omit&quot;, &quot;na.fail&quot;,…)</code></td><td style="font-size:12px;color:#6b7280;">Statistics_lm.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>fit_one</code></td><td><code style="font-size:11px;">(i)</code></td><td style="font-size:12px;color:#6b7280;">Statistics_lm.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>blood_baseline_time_p3166</code></td><td><code style="font-size:11px;">(path = NULL,instance=0)</code></td><td style="font-size:12px;color:#6b7280;">blood_baseline_time_p3166.R</td><td><span class="badge badge-internal">internal</span></td></tr>
+<tr><td><code>calc_uacr</code></td><td><code style="font-size:11px;">(instance = 0, path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">calc_uacr.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>convert_number_to_date</code></td><td><code style="font-size:11px;">(df)</code></td><td style="font-size:12px;color:#6b7280;">convert_number_to_date.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>create_coding_dict</code></td><td><code style="font-size:11px;">(code6)</code></td><td style="font-size:12px;color:#6b7280;">create_coding_dict.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>create_disease_diagnosis</code></td><td><code style="font-size:11px;">(Date_df, disease_codes, disease_name)</code></td><td style="font-size:12px;color:#6b7280;">create_disease_diagnosis.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>diagnose_baseline_hypertension</code></td><td><code style="font-size:11px;">(path = NULL,instance=0)</code></td><td style="font-size:12px;color:#6b7280;">diagnose_baseline_hypertension.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>diagnose_hypertension_byBP</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">diagnose_hypertension_byBP.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>extract_FEV1_Best</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">extract_FEV1_Best.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>generate_validation_report</code></td><td><code style="font-size:11px;">(validation_results, valid_codes)</code></td><td style="font-size:12px;color:#6b7280;">generate_validation_report.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20010_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20010_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p20011_data</code></td><td><code style="font-size:11px;">(path = NULL, instances = 0)</code></td><td style="font-size:12px;color:#6b7280;">p20011_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p2966_i0</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">p2966_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p2976_i0</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">p2976_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p3627_i0</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">p3627_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p3894_i0</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">p3894_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p4056_i0</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">p4056_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p41280_data</code></td><td><code style="font-size:11px;">(path)</code></td><td style="font-size:12px;color:#6b7280;">p41280_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p41282_data</code></td><td><code style="font-size:11px;">(path)</code></td><td style="font-size:12px;color:#6b7280;">p41282_data.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p6150_i0</code></td><td><code style="font-size:11px;">(path = NULL)</code></td><td style="font-size:12px;color:#6b7280;">p6150_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p6153_i0</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">p6153_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>p6177_i0</code></td><td><code style="font-size:11px;">(path = NULL, instance = 0)</code></td><td style="font-size:12px;color:#6b7280;">p6177_i0.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>parse_method_parameters</code></td><td><code style="font-size:11px;">(method_params, required_params)</code></td><td style="font-size:12px;color:#6b7280;">parse_method_parameters.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>process_age_dataframe</code></td><td><code style="font-size:11px;">(df)</code></td><td style="font-size:12px;color:#6b7280;">process_age_dataframe.R</td><td><span class="badge badge-export">✓</span></td></tr>
+<tr><td><code>process_date_dataframe</code></td><td><code style="font-size:11px;">(df)</code></td><td style="font-size:12px;color:#6b7280;">process_date_dataframe.R</td><td><span class="badge badge-export">✓</span></td></tr>
+</table>
+</details>
+
+<h2 id="layout">📁 Skill 目录结构</h2>
+<pre><code>easyukb-analysis/
+├── SKILL.md                                 入口 + 触发词 + 强制问答（用户提供 UKB_rawdata 路径与表型）
+├── assets/
+│   └── dataset.data_dictionary.xlsx        内置 UK Biobank 字段公开元数据字典（约 5 MB）
+├── scripts/
+│   └── lookup_fields.py                    字段查询 / array 展开 CLI 工具
+└── references/
+    ├── 00-field-lookup.md                  字典查询工作流（字段名 → FieldID → 展开列）
+    ├── 01-field-system.md                  UKB 字段命名规则：p&lt;ID&gt;_i&lt;Inst&gt;_a&lt;Arr&gt;
+    ├── 02-data-extraction.md               路径配置与数据切片读取
+    ├── 03-functions.md                     函数人工分类速查
+    ├── 04-research-workflow.md             研究流水线模板（多步骤分析参考）
+    ├── 05-outcome-sources.md               多源结局优先级与合并方法
+    ├── 06-derived-indices.md               衍生指标公式参考
+    ├── 07-modeling-templates.md            Cox / 逻辑 / RCS / 中介模型代码模板
+    ├── 08-troubleshooting.md               常见错误与排查
+    ├── 09-all-functions-manual.md          ⭐ 218 个函数完整手册（自动从源码提取）
+    └── 09-function-index.csv               函数索引（速查）</code></pre>
+
+<h2 id="usage">🚀 调用方式</h2>
+<div class="card">
+<p>当用户在自然对话中提到以下任一线索，skill 会自动触发：</p>
+<ul>
+<li>"提取 ××× 字段/表型的数据"</li>
+<li>"做 UKB 关联分析"、"UK Biobank Cox 回归"</li>
+<li>函数名直接出现，如 <code>set_data_path</code>、<code>batch_merge_data_optimized</code>、<code>time_Extract</code>、<code>Hospital_inpatient_*</code>、<code>First_occurrences_*</code>、<code>calculate_*</code> 等</li>
+<li>结局来源关键词："ICD10"、"首发疾病"、"算法定义结局"、"自报疾病"</li>
+<li>衍生指标关键词："eGFR"、"生物年龄"、"Framingham"、"代谢综合征"、"健康饮食评分"等</li>
+</ul>
+<p>Skill 触发后会先确认：①UKB 原始数据路径（含 <code>ID.xlsx</code> + 切片 RDS）；②要分析的表型 / 指标 / 结局。</p>
+</div>
+
+<footer>
+<p>easyUKB Analysis Skill · 基于 easyUKB R 包源码逐文件分析建立 · 218 个函数 · 182 个 @export</p>
+</footer>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default',
+    flowchart: { useMaxWidth: true, htmlLabels: true },
+    sequence: { useMaxWidth: true } });
+</script>
+</body>
+</html>
